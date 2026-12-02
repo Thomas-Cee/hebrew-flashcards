@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Spoken Hebrew Flashcards</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1c232c;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --text: #e7e9ea;
+    --muted: #8b98a5;
+    --border: #2f3336;
+    --hebrew: #f8fafc;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+  header {
+    text-align: center;
+    padding: 20px 0 10px;
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 16px 0 20px;
+  }
+  button, .btn {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  button:hover, .btn:hover, button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .guide {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+  }
+  .guide h2 { margin-top: 0; font-size: 1.3rem; }
+  .guide h3 { margin: 18px 0 8px; font-size: 1.1rem; color: var(--accent); }
+  .guide p, .guide li { color: var(--text); }
+  .guide ul { padding-left: 20px; }
+  .deck-info {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+  }
+  .card-container {
+    perspective: 1000px;
+    margin: 20px auto;
+    max-width: 480px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    min-height: 280px;
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    position: relative;
+    transition: transform 0.4s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .card.flipped { transform: rotateY(180deg); }
+  .card-face {
+    backface-visibility: hidden;
+    width: 100%;
+  }
+  .card-back {
+    transform: rotateY(180deg);
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 24px;
+  }
+  .hebrew {
+    font-size: 3.2rem;
+    font-weight: 600;
+    color: var(--hebrew);
+    direction: rtl;
+    unicode-bidi: isolate;
+    line-height: 1.2;
+    margin: 8px 0;
+  }
+  .translit {
+    font-size: 1.15rem;
+    color: var(--accent);
+    margin: 6px 0;
+  }
+  .meaning {
+    font-size: 1.1rem;
+    margin: 8px 0;
+  }
+  .note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 10px;
+    max-width: 90%;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .progress {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  .category-tag {
+    background: rgba(59,130,246,0.15);
+    color: var(--accent);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    margin-bottom: 8px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 30px 0 20px;
+  }
+  @media (max-width: 480px) {
+    .hebrew { font-size: 2.6rem; }
+    .card { min-height: 240px; padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Modern Spoken Hebrew</h1>
+    <p>Flashcards for letters, sounds & everyday conversation</p>
+  </header>
+
+  <div class="nav" id="nav">
+    <button data-deck="guide" class="active">Guide</button>
+    <button data-deck="alphabet">Alphabet</button>
+    <button data-deck="vowels">Vowels</button>
+    <button data-deck="everyday">Everyday</button>
+    <button data-deck="hybrid">Hybrid Bridge</button>
+  </div>
+
+  <div id="guide" class="guide">
+    <h2>Curriculum & Orientation</h2>
+    <p>This app focuses on <strong>modern conversational Israeli Hebrew</strong> so you can greet people, ask for help, get around, order food, and understand basic conversations in Israel. It also includes light notes on how modern Hebrew relates to biblical Hebrew.</p>
+
+    <h3>Biblical Hebrew vs. Modern Spoken Hebrew</h3>
+    <ul>
+      <li><strong>Shared foundation</strong>: Same 22-letter alphabet and triconsonantal roots.</li>
+      <li><strong>Pronunciation</strong>: Modern Israeli Hebrew uses a standardized Sephardic-influenced system. Traditional Ashkenazi synagogue pronunciation and scholarly reconstructions of biblical Hebrew differ on several letters (especially ב/ג/ד/כ/פ/ת and some vowels).</li>
+      <li><strong>Vocabulary</strong>: Modern Hebrew has many new words for contemporary life plus semantic shifts. Biblical Hebrew has a smaller, more specialized lexicon centered on narrative, law, poetry, and worship.</li>
+      <li><strong>Grammar</strong>: Modern speech has simplified some verb forms and adopted more European-influenced word order. Biblical Hebrew is more synthetic with richer verb stems.</li>
+      <li><strong>Writing</strong>: Everyday modern Hebrew almost never uses vowel points (niqqud). Biblical texts and learning materials usually include them.</li>
+    </ul>
+    <p>Practical result: Strong modern spoken Hebrew lets you recognize a large amount of biblical Hebrew when you see it, but the reverse is less true for everyday conversation.</p>
+
+    <h3>Recommended Progression</h3>
+    <ol>
+      <li><strong>Alphabet + Sounds</strong> — Modern Israeli pronunciation primary, with notes on major differences.</li>
+      <li><strong>Vowels (Niqqud)</strong> — The main points, grouped by the five modern sounds.</li>
+      <li><strong>Everyday Spoken Vocabulary</strong> — High-frequency words and phrases for real interactions in Israel.</li>
+      <li><strong>Hybrid Bridge</strong> — Words that appear in both modern speech and the Hebrew Bible, with short notes.</li>
+    </ol>
+    <p>You can study in any order. Progress is saved in your browser.</p>
+  </div>
+
+  <div id="study" style="display:none;">
+    <div class="deck-info" id="deckInfo"></div>
+    <div class="card-container">
+      <div class="card" id="card">
+        <div class="card-face card-front" id="front"></div>
+        <div class="card-face card-back" id="back"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="prevBtn">Previous</button>
+      <button id="flipBtn">Flip</button>
+      <button id="nextBtn">Next</button>
+      <button id="shuffleBtn">Shuffle</button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <footer>Self-contained browser app · Works offline after first load · Progress saved locally</footer>
+</div>
+
+<script>
+const decks = {
+  alphabet: [
+    { front: "א", back: "Alef", translit: "alef", meaning: "Silent (or light glottal catch); carries a vowel", note: "Modern: usually silent. Biblical/Ashkenazi traditions sometimes retain a glottal stop." },
+    { front: "בּ / ב", back: "Bet / Vet", translit: "bet / vet", meaning: "b (with dagesh) or v (without)", note: "Modern: b or v. Final form not used for Bet." },
+    { front: "ג", back: "Gimel", translit: "gimel", meaning: "g (as in 'go')", note: "Always hard g in modern Israeli Hebrew." },
+    { front: "ד", back: "Dalet", translit: "dalet", meaning: "d", note: "Modern: d. Some traditional pronunciations used 'th'." },
+    { front: "ה", back: "He", translit: "he", meaning: "h (often silent at end of word)", note: "Pronounced at start; usually silent word-finally (e.g. תודה = toda)." },
+    { front: "ו", back: "Vav", translit: "vav", meaning: "v (also used for o/u vowels)", note: "Modern: v. Also writes cholam (o) and shuruk (u)." },
+    { front: "ז", back: "Zayin", translit: "zayin", meaning: "z", note: "" },
+    { front: "ח", back: "Chet", translit: "chet", meaning: "kh / ch (as in Scottish 'loch')", note: "Modern: same sound as Khaf. Traditional Ashkenazi often distinguished them." },
+    { front: "ט", back: "Tet", translit: "tet", meaning: "t", note: "Modern: same sound as Tav. Spelling must be memorized." },
+    { front: "י", back: "Yod", translit: "yod", meaning: "y (also helps write 'ee')", note: "" },
+    { front: "כּ / כ", back: "Kaf / Khaf", translit: "kaf / khaf", meaning: "k (with dagesh) or kh (without)", note: "Final form: ך" },
+    { front: "ך", back: "Final Kaf", translit: "final kaf", meaning: "Same sound as Kaf/Khaf at end of word", note: "Shape changes only at the end of a word." },
+    { front: "ל", back: "Lamed", translit: "lamed", meaning: "l (light, clear)", note: "" },
+    { front: "מ", back: "Mem", translit: "mem", meaning: "m", note: "Final form: ם" },
+    { front: "ם", back: "Final Mem", translit: "final mem", meaning: "m at end of word", note: "" },
+    { front: "נ", back: "Nun", translit: "nun", meaning: "n", note: "Final form: ן" },
+    { front: "ן", back: "Final Nun", translit: "final nun", meaning: "n at end of word", note: "" },
+    { front: "ס", back: "Samekh", translit: "samekh", meaning: "s", note: "Modern: same sound as Sin." },
+    { front: "ע", back: "Ayin", translit: "ayin", meaning: "Silent (or light glottal) in modern Israeli", note: "Modern: usually silent like Alef. Some traditions keep a deeper sound." },
+    { front: "פּ / פ", back: "Pe / Fe", translit: "pe / fe", meaning: "p (with dagesh) or f (without)", note: "Final form: ף" },
+    { front: "ף", back: "Final Pe", translit: "final pe", meaning: "f/p at end of word", note: "" },
+    { front: "צ", back: "Tsadi", translit: "tsadi", meaning: "ts / tz", note: "Final form: ץ" },
+    { front: "ץ", back: "Final Tsadi", translit: "final tsadi", meaning: "ts at end of word", note: "" },
+    { front: "ק", back: "Qof", translit: "qof", meaning: "k", note: "Modern: same sound as Kaf with dagesh." },
+    { front: "ר", back: "Resh", translit: "resh", meaning: "r (uvular or rolled, varies)", note: "Often a French/German-style r in modern Israeli speech." },
+    { front: "שׁ / שׂ", back: "Shin / Sin", translit: "shin / sin", meaning: "sh or s", note: "Dot on right = sh; dot on left = s." },
+    { front: "ת", back: "Tav", translit: "tav", meaning: "t", note: "Modern: t. Some traditional pronunciations used 'th'." }
+  ],
+
+  vowels: [
+    { front: "אָ / אַ", back: "Kamatz / Patach", translit: "a", meaning: "a as in 'father'", note: "Both sound the same in modern Hebrew. Kamatz is more common." },
+    { front: "אֵ / אֶ", back: "Tsere / Segol", translit: "e", meaning: "e as in 'bed'", note: "Same modern sound. Tsere is often written with a following yod." },
+    { front: "אִ / אִי", back: "Chirik", translit: "i", meaning: "ee as in 'machine'", note: "Often followed by yod in full spelling." },
+    { front: "אֹ / אוֹ", back: "Cholam", translit: "o", meaning: "o as in 'more'", note: "Cholam male (with vav) is very common in modern writing." },
+    { front: "אוּ / אֻ", back: "Shuruk / Kubutz", translit: "u", meaning: "oo as in 'rule'", note: "Shuruk (vav with dot) is the usual modern spelling." },
+    { front: "אְ", back: "Shva", translit: "e or silent", meaning: "Short e when pronounced; otherwise silent", note: "Vocal shva is a quick 'e'. Quiescent shva is silent." },
+    { front: "אֲ אֱ אֳ", back: "Chataf vowels", translit: "short a/e/o", meaning: "Hurried vowels under gutturals", note: "Appear mainly under א ה ח ע." }
+  ],
+
+  everyday: [
+    { front: "שלום", back: "Shalom", translit: "shalom", meaning: "Hello / Peace / (sometimes Goodbye)", note: "Universal greeting. Also means 'peace'.", category: "Greetings" },
+    { front: "בוקר טוב", back: "Boker tov", translit: "boker tov", meaning: "Good morning", note: "Used until roughly midday.", category: "Greetings" },
+    { front: "ערב טוב", back: "Erev tov", translit: "erev tov", meaning: "Good evening", note: "", category: "Greetings" },
+    { front: "לילה טוב", back: "Layla tov", translit: "layla tov", meaning: "Good night", note: "", category: "Greetings" },
+    { front: "תודה", back: "Toda", translit: "toda", meaning: "Thank you", note: "One of the highest-value words. Use often.", category: "Politeness" },
+    { front: "תודה רבה", back: "Toda raba", translit: "toda raba", meaning: "Thank you very much", note: "", category: "Politeness" },
+    { front: "בבקשה", back: "Bevakasha", translit: "bevakasha", meaning: "Please / You're welcome / Here you are", note: "Extremely versatile.", category: "Politeness" },
+    { front: "סליחה", back: "Slicha", translit: "slicha", meaning: "Excuse me / Sorry", note: "To get attention or apologize.", category: "Politeness" },
+    { front: "מה נשמע?", back: "Ma nishma?", translit: "ma nishma", meaning: "How's it going? / What's up?", note: "Casual and common.", category: "Greetings" },
+    { front: "הכל טוב", back: "Hakol tov", translit: "hakol tov", meaning: "All good / Everything's fine", note: "", category: "Greetings" },
+    { front: "נעים מאוד", back: "Naim me'od", translit: "naim me'od", meaning: "Nice to meet you", note: "", category: "Greetings" },
+    { front: "להתראות", back: "Lehitra'ot", translit: "lehitra'ot", meaning: "See you / Goodbye", note: "Common farewell.", category: "Greetings" },
+    { front: "כן", back: "Ken", translit: "ken", meaning: "Yes", note: "", category: "Basics" },
+    { front: "לא", back: "Lo", translit: "lo", meaning: "No", note: "", category: "Basics" },
+    { front: "איפה?", back: "Eifo?", translit: "eifo", meaning: "Where?", note: "Start of many questions: איפה השירותים?", category: "Questions" },
+    { front: "כמה זה עולה?", back: "Kama ze ole?", translit: "kama ze ole", meaning: "How much does this cost?", note: "Essential for shopping.", category: "Questions" },
+    { front: "אפשר...?", back: "Efshar...?", translit: "efshar", meaning: "Is it possible / Can I have...?", note: "Very polite way to request something.", category: "Questions" },
+    { front: "אתה מדבר אנגלית?", back: "Ata medaber anglit?", translit: "ata medaber anglit", meaning: "Do you speak English? (to a man)", note: "To a woman: את מדברת אנגלית?", category: "Questions" },
+    { front: "אני לא מבין", back: "Ani lo mevin", translit: "ani lo mevin", meaning: "I don't understand (man speaking)", note: "Woman: אני לא מבינה", category: "Basics" },
+    { front: "לאט לאט", back: "Le'at le'at", translit: "le'at le'at", meaning: "Slowly", note: "Useful when asking someone to slow down.", category: "Basics" },
+    { front: "אחת / אחד", back: "Achat / Echad", translit: "achat / echad", meaning: "One (f/m)", note: "", category: "Numbers" },
+    { front: "שתיים / שניים", back: "Shtayim / Shnayim", translit: "shtayim / shnayim", meaning: "Two", note: "", category: "Numbers" },
+    { front: "שלוש", back: "Shalosh", translit: "shalosh", meaning: "Three", note: "", category: "Numbers" },
+    { front: "ארבע", back: "Arba", translit: "arba", meaning: "Four", note: "", category: "Numbers" },
+    { front: "חמש", back: "Chamesh", translit: "chamesh", meaning: "Five", note: "", category: "Numbers" },
+    { front: "עשר", back: "Eser", translit: "eser", meaning: "Ten", note: "", category: "Numbers" },
+    { front: "ישר", back: "Yashar", translit: "yashar", meaning: "Straight", note: "", category: "Directions" },
+    { front: "ימינה", back: "Yamina", translit: "yamina", meaning: "To the right", note: "", category: "Directions" },
+    { front: "שמאלה", back: "Smola", translit: "smola", meaning: "To the left", note: "", category: "Directions" },
+    { front: "כניסה", back: "Knisa", translit: "knisa", meaning: "Entrance", note: "", category: "Directions" },
+    { front: "יציאה", back: "Yetzia", translit: "yetzia", meaning: "Exit", note: "", category: "Directions" },
+    { front: "שירותים", back: "Sherutim", translit: "sherutim", meaning: "Restrooms / Toilets", note: "איפה השירותים? = Where is the restroom?", category: "Directions" },
+    { front: "מונית", back: "Monit", translit: "monit", meaning: "Taxi", note: "", category: "Transport" },
+    { front: "אוטובוס", back: "Otobus", translit: "otobus", meaning: "Bus", note: "", category: "Transport" },
+    { front: "רכבת", back: "Rakevet", translit: "rakevet", meaning: "Train", note: "", category: "Transport" },
+    { front: "מים", back: "Mayim", translit: "mayim", meaning: "Water", note: "מים, בבקשה = Water, please", category: "Food" },
+    { front: "קפה", back: "Kafe", translit: "kafe", meaning: "Coffee", note: "קפה הפוך = latte", category: "Food" },
+    { front: "תפריט", back: "Tafrit", translit: "tafrit", meaning: "Menu", note: "", category: "Food" },
+    { front: "חשבון", back: "Cheshbon", translit: "cheshbon", meaning: "Bill / Check", note: "חשבון, בבקשה", category: "Food" },
+    { front: "טעים", back: "Taim", translit: "taim", meaning: "Delicious", note: "", category: "Food" },
+    { front: "בתיאבון", back: "Bete'avon", translit: "bete'avon", meaning: "Enjoy your meal", note: "", category: "Food" },
+    { front: "כשר", back: "Kasher", translit: "kasher", meaning: "Kosher", note: "", category: "Food" },
+    { front: "סבבה", back: "Sababa", translit: "sababa", meaning: "Cool / Great / Okay", note: "Very common casual positive response.", category: "Casual" },
+    { front: "בסדר", back: "Beseder", translit: "beseder", meaning: "Okay / Fine / All right", note: "", category: "Casual" },
+    { front: "יאללה", back: "Yalla", translit: "yalla", meaning: "Let's go / Come on", note: "From Arabic; very common.", category: "Casual" },
+    { front: "שבת שלום", back: "Shabbat shalom", translit: "shabbat shalom", meaning: "Have a peaceful Sabbath / Good weekend", note: "Common Friday greeting.", category: "Greetings" }
+  ],
+
+  hybrid: [
+    { front: "שלום", back: "Shalom", translit: "shalom", meaning: "Peace / Hello", note: "Biblical root meaning completeness/well-being. Used constantly in both biblical texts and modern greetings." },
+    { front: "תודה", back: "Toda", translit: "toda", meaning: "Thank you", note: "From the biblical root for acknowledging/thanking. Everyday modern word." },
+    { front: "מים", back: "Mayim", translit: "mayim", meaning: "Water", note: "Identical meaning in biblical and modern Hebrew. Extremely common." },
+    { front: "אור", back: "Or", translit: "or", meaning: "Light", note: "Same word and meaning from Genesis onward." },
+    { front: "יום", back: "Yom", translit: "yom", meaning: "Day", note: "Biblical and modern. Also appears in compounds (יום הולדת = birthday)." },
+    { front: "לילה", back: "Layla", translit: "layla", meaning: "Night", note: "Same in both." },
+    { front: "ארץ", back: "Eretz", translit: "eretz", meaning: "Land / Earth / Country", note: "Biblical 'land' still used (e.g. ארץ ישראל)." },
+    { front: "אדם", back: "Adam", translit: "adam", meaning: "Man / Human / Adam", note: "Biblical name and the word for human being." },
+    { front: "טוב", back: "Tov", translit: "tov", meaning: "Good", note: "One of the most frequent words in both biblical and modern Hebrew." },
+    { front: "שמים", back: "Shamayim", translit: "shamayim", meaning: "Heaven / Sky", note: "Same dual form and meaning." },
+    { front: "עץ", back: "Etz", translit: "etz", meaning: "Tree / Wood", note: "Identical." },
+    { front: "לחם", back: "Lechem", translit: "lechem", meaning: "Bread", note: "Biblical and modern. Also in compounds." }
+  ]
+};
+
+let currentDeck = 'guide';
+let currentIndex = 0;
+let isFlipped = false;
+let currentCards = [];
+
+const nav = document.getElementById('nav');
+const guideEl = document.getElementById('guide');
+const studyEl = document.getElementById('study');
+const cardEl = document.getElementById('card');
+const frontEl = document.getElementById('front');
+const backEl = document.getElementById('back');
+const progressEl = document.getElementById('progress');
+const deckInfoEl = document.getElementById('deckInfo');
+
+function loadProgress() {
+  const saved = localStorage.getItem('hebrewFlashProgress');
+  return saved ? JSON.parse(saved) : {};
+}
+function saveProgress() {
+  const prog = loadProgress();
+  prog[currentDeck] = currentIndex;
+  localStorage.setItem('hebrewFlashProgress', JSON.stringify(prog));
+}
+
+function showDeck(name) {
+  currentDeck = name;
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-deck="${name}"]`).classList.add('active');
+
+  if (name === 'guide') {
+    guideEl.style.display = 'block';
+    studyEl.style.display = 'none';
+    return;
+  }
+
+  guideEl.style.display = 'none';
+  studyEl.style.display = 'block';
+
+  currentCards = [...decks[name]];
+  const prog = loadProgress();
+  currentIndex = prog[name] || 0;
+  if (currentIndex >= currentCards.length) currentIndex = 0;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  renderCard();
+}
+
+function renderCard() {
+  if (!currentCards.length) return;
+  const card = currentCards[currentIndex];
+  const cat = card.category ? `<div class="category-tag">${card.category}</div>` : '';
+
+  frontEl.innerHTML = `${cat}<div class="hebrew">${card.front}</div>`;
+  backEl.innerHTML = `
+    ${cat}
+    <div class="hebrew" style="font-size:2.2rem">${card.front}</div>
+    <div class="translit">${card.translit || ''}</div>
+    <div class="meaning">${card.meaning}</div>
+    ${card.note ? `<div class="note">${card.note}</div>` : ''}
+  `;
+
+  progressEl.textContent = `${currentIndex + 1} / ${currentCards.length}`;
+  deckInfoEl.textContent = currentDeck.charAt(0).toUpperCase() + currentDeck.slice(1) + ' deck';
+  saveProgress();
+}
+
+nav.addEventListener('click', e => {
+  if (e.target.dataset.deck) showDeck(e.target.dataset.deck);
+});
+
+document.getElementById('flipBtn').addEventListener('click', () => {
+  isFlipped = !isFlipped;
+  cardEl.classList.toggle('flipped', isFlipped);
+});
+cardEl.addEventListener('click', () => {
+  isFlipped = !isFlipped;
+  cardEl.classList.toggle('flipped', isFlipped);
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  currentIndex = (currentIndex + 1) % currentCards.length;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  renderCard();
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  currentIndex = (currentIndex - 1 + currentCards.length) % currentCards.length;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  renderCard();
+});
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  for (let i = currentCards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+  }
+  currentIndex = 0;
+  isFlipped = false;
+  cardEl.classList.remove('flipped');
+  renderCard();
+});
+
+// Start on guide
+showDeck('guide');
+</script>
+</body>
+</html>
